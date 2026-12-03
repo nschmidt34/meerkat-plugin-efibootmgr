@@ -30,8 +30,9 @@ The risks of a restart:
   password or a recovery screen, you cannot reach the machine from here, and the widget cannot bring it
   back. Have another way to its console before you use it.
 - The widget reports that the restart was asked for. It does not check which system came up.
-- If the helper has set `BootNext` and the restart then fails, `BootNext` stays set: the next restart,
-  whenever it comes, goes to that entry. `sudo efibootmgr --delete-bootnext` on the machine clears it.
+- If the restart is refused after `BootNext` was set, the helper clears it again. A restart that was
+  accepted and gets stuck or is cancelled later leaves `BootNext` set: the next restart, whenever it comes,
+  goes to that entry. `sudo efibootmgr --delete-bootnext` on the machine clears it.
 
 ### What the helper and its sudo rule grant
 

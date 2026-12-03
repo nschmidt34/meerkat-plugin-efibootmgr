@@ -31,8 +31,9 @@ meerkat ALL=(root) NOPASSWD: /usr/local/sbin/meerkat-boot
 
 Prefer an account used for nothing else, with key sign-in.
 
-If the script has set `BootNext` and then fails to restart, `BootNext` stays set;
-`sudo efibootmgr --delete-bootnext` clears it.
+If the restart is refused after `BootNext` was set, the script clears `BootNext` again (exit code 4). If
+clearing fails too, it says so (exit code 5); `sudo efibootmgr --delete-bootnext` clears it by hand. A
+restart that was accepted and gets stuck or is cancelled later is not noticed, and `BootNext` then stays set.
 
 ## Installing
 

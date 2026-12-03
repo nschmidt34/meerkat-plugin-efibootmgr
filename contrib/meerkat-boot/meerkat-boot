@@ -16,6 +16,11 @@ esac
 efibootmgr | grep -q "^Boot$1\* " || fail "there is no active boot entry $1" 3
 
 efibootmgr --quiet --bootnext "$1"
-sync
-logger -t meerkat-boot "next boot $1, asked for by ${SUDO_USER:-unknown}"
-systemctl --no-block reboot
+# From here on BootNext must not stay behind unless the restart is under way.
+sync || :
+logger -t meerkat-boot "next boot $1, asked for by ${SUDO_USER:-unknown}" || :
+if ! systemctl --no-block reboot; then
+    efibootmgr --quiet --delete-bootnext ||
+        fail "the restart failed and BootNext is still $1; run: efibootmgr --delete-bootnext" 5
+    fail "the restart failed; BootNext was cleared again" 4
+fi
