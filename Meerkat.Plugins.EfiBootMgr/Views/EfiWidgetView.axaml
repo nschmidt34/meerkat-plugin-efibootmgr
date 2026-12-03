@@ -1,0 +1,165 @@
+<UserControl x:Class="Meerkat.Plugins.EfiBootMgr.Views.EfiWidgetView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             Foreground="{DynamicResource Overlay.Text}"
+             FontSize="12">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="DangerSurface" Color="#24FF6B6B" />
+
+        <DataTemplate x:Key="EntryRow">
+            <Border Classes="entry" BorderBrush="{DynamicResource Overlay.Border}" BorderThickness="0,1,0,0" Padding="0,5" MinHeight="37">
+                <DockPanel>
+                    <Button Classes="restartInto"
+                            DockPanel.Dock="Right"
+                            Content="Restart into"
+                            VerticalAlignment="Center"
+                            Margin="10,0,0,0"
+                            Command="{Binding #Root.DataContext.ChooseCommand}"
+                            CommandParameter="{Binding}"
+                            IsVisible="{Binding CanRestartInto}" />
+                    <Border DockPanel.Dock="Right"
+                            Classes="current"
+                            Background="{DynamicResource Overlay.SurfaceRaised}"
+                            CornerRadius="9"
+                            Padding="8,2"
+                            VerticalAlignment="Center"
+                            Margin="10,0,0,0"
+                            IsVisible="{Binding IsCurrent}">
+                        <TextBlock Text="current" FontSize="11" Foreground="{DynamicResource Overlay.Success}" />
+                    </Border>
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="{Binding Number}"
+                               FontFamily="{DynamicResource Overlay.MonoFont}"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource Overlay.TextMuted}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0" />
+                    <TextBlock Classes="entryName"
+                               Classes.current="{Binding IsCurrent}"
+                               Text="{Binding Name}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="MachineCard">
+            <Border Classes="machine"
+                    BorderBrush="{DynamicResource Overlay.Border}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12,10"
+                    Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" FontSize="13" />
+                        <Run Text="{Binding Destination, Mode=OneWay}"
+                             FontFamily="{DynamicResource Overlay.MonoFont}"
+                             FontSize="10.5"
+                             Foreground="{DynamicResource Overlay.TextMuted}" />
+                    </TextBlock>
+
+                    <TextBlock Classes="state"
+                               Text="{Binding StatusText}"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource Overlay.TextMuted}"
+                               Margin="0,6,0,0"
+                               IsVisible="{Binding HasStatus}" />
+
+                    <StackPanel Classes="problem" Margin="0,6,0,0" IsVisible="{Binding IsFailed}">
+                        <TextBlock Classes="problemText" Text="{Binding Problem}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ProblemDetails}"
+                                   TextWrapping="Wrap"
+                                   FontFamily="{DynamicResource Overlay.MonoFont}"
+                                   FontSize="11"
+                                   Margin="0,4,0,0"
+                                   Foreground="{DynamicResource Overlay.TextMuted}"
+                                   IsVisible="{Binding ProblemDetails, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Entries}"
+                                  ItemTemplate="{StaticResource EntryRow}"
+                                  Margin="0,8,0,0"
+                                  Focusable="False"
+                                  IsVisible="{Binding ShowsEntries}" />
+
+                    <Border Classes="question"
+                            Background="{DynamicResource Overlay.SurfaceRaised}"
+                            BorderBrush="{DynamicResource Overlay.Accent}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="12,8"
+                            Margin="0,8,0,0"
+                            IsVisible="{Binding IsAsking}">
+                        <StackPanel>
+                            <TextBlock Classes="questionText" Text="{Binding Question}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding QuestionDetail}"
+                                       TextWrapping="Wrap"
+                                       FontSize="11"
+                                       Margin="0,4,0,0"
+                                       Foreground="{DynamicResource Overlay.TextMuted}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Classes="confirm"
+                                        Theme="{DynamicResource Overlay.PrimaryButton}"
+                                        Content="Restart"
+                                        Command="{Binding #Root.DataContext.ConfirmCommand}"
+                                        CommandParameter="{Binding}" />
+                                <Button Classes="cancel"
+                                        Content="Cancel"
+                                        Margin="8,0,0,0"
+                                        Command="{Binding #Root.DataContext.CancelCommand}"
+                                        CommandParameter="{Binding}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="restartProblem"
+                            Background="{StaticResource DangerSurface}"
+                            CornerRadius="6"
+                            Padding="12,4,6,4"
+                            Margin="0,8,0,0"
+                            IsVisible="{Binding HasRestartProblem}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Theme="{DynamicResource Overlay.IconButton}"
+                                    Content="&#xE711;"
+                                    FontSize="9"
+                                    VerticalAlignment="Top"
+                                    Margin="8,0,0,0"
+                                    ToolTip.Tip="Dismiss"
+                                    Command="{Binding #Root.DataContext.DismissRestartProblemCommand}"
+                                    CommandParameter="{Binding}" />
+                            <StackPanel Margin="0,3">
+                                <TextBlock Classes="restartProblemText" Text="{Binding RestartProblem}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding RestartDetails}"
+                                           TextWrapping="Wrap"
+                                           FontFamily="{DynamicResource Overlay.MonoFont}"
+                                           FontSize="11"
+                                           Margin="0,4,0,0"
+                                           Foreground="{DynamicResource Overlay.TextMuted}"
+                                           IsVisible="{Binding RestartDetails, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.entryName.current">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel>
+        <ItemsControl ItemsSource="{Binding Machines}" ItemTemplate="{StaticResource MachineCard}" Focusable="False" />
+        <StackPanel Classes="empty" Spacing="8" IsVisible="{Binding IsEmpty}">
+            <TextBlock Theme="{DynamicResource Overlay.Hint}"
+                       Text="No machine has boot selection yet. Choose in the settings which of your machines have it."
+                       TextWrapping="Wrap" />
+            <Button Content="Settings" HorizontalAlignment="Left" Command="{Binding OpenSettingsCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

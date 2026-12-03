@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Meerkat.Plugins.EfiBootMgr/Meerkat.Plugins.EfiBootMgr.csproj" />
+  <Project Path="tests/Meerkat.Plugins.EfiBootMgr.Tests/Meerkat.Plugins.EfiBootMgr.Tests.csproj" />
+</Solution>

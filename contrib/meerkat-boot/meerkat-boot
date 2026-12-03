@@ -1,0 +1,21 @@
+#!/bin/sh
+# Meerkat: restart this machine once into another UEFI boot entry. Usage: meerkat-boot XXXX
+# Run as root by the user "meerkat" through /etc/sudoers.d/meerkat-boot. The boot order stays as it is.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+LC_ALL=C
+export PATH LC_ALL
+
+fail() { echo "meerkat-boot: $1" >&2; exit "$2"; }
+
+[ $# -eq 1 ] || fail "give exactly one boot entry number" 2
+case $1 in
+    [0-9A-F][0-9A-F][0-9A-F][0-9A-F]) ;;
+    *) fail "a boot entry number has four hex digits" 2 ;;
+esac
+efibootmgr | grep -q "^Boot$1\* " || fail "there is no active boot entry $1" 3
+
+efibootmgr --quiet --bootnext "$1"
+sync
+logger -t meerkat-boot "next boot $1, asked for by ${SUDO_USER:-unknown}"
+systemctl --no-block reboot
