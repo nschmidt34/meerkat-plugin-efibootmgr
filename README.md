@@ -113,15 +113,11 @@ dotnet build Meerkat.Plugins.EfiBootMgr/Meerkat.Plugins.EfiBootMgr.csproj -c Rel
 This replaces the folder `~/.local/share/Meerkat/plugins/Meerkat.Plugins.EfiBootMgr` (below
 `$XDG_DATA_HOME` where that is set, or in `-p:PluginsDirectory=…`).
 
-**Approval.** The branch above loads plugins from that folder **without asking**. Meerkat builds that
-also contain [#38](https://github.com/dominique-boerner/meerkat/pull/38) and
-[#51](https://github.com/dominique-boerner/meerkat/pull/51) load a plugin only after you approved it: in
-the settings, on the *General* page, choose *Approve*, then *Restart Meerkat*. They ask again after any
-file of the plugin changed. The *General* page also lists the plugins that were found and says why one
-does not work.
+**No approval step.** Meerkat loads plugins from that folder **without asking**. The *General* page of the
+settings lists the plugins that were found and says why one does not work.
 
-Plugins run inside Meerkat with all your rights. Approval is not a sandbox, and the secret store does not
-separate plugins from each other. Install only what you trust.
+Plugins run inside Meerkat with all your rights, and the secret store does not separate plugins from each
+other. Install only what you trust.
 
 Restarting also needs the [helper on each machine](contrib/meerkat-boot/README.md).
 
