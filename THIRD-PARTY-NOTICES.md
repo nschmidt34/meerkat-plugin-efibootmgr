@@ -5,6 +5,8 @@
 Parts of this repository are derived from Meerkat, <https://github.com/dominique-boerner/meerkat>, and its
 Linux draft:
 
+- `.github/workflows/release.yml`: the release workflow of Meerkat's plugin template, with the path of the
+  project changed
 - `.editorconfig`: Meerkat's, with the line ending changed
 - `Directory.Build.props`: in part
 - `Meerkat.Plugins.EfiBootMgr/Meerkat.Plugins.EfiBootMgr.csproj`: follows Meerkat's plugin template
@@ -47,6 +49,7 @@ Referenced by the project files; none of their code is in this repository.
 
 | Package | Version | License | Copyright holder |
 |---|---|---|---|
+| DominiqueBoerner.Meerkat.Abstractions, DominiqueBoerner.Meerkat.Ssh | 2.0.0 | MIT | Meerkat contributors |
 | Avalonia, Avalonia.Headless, Avalonia.Skia | 12.2.1 | MIT | The AvaloniaUI Project |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | .NET Foundation and Contributors |
 | Microsoft.Extensions.DependencyInjection | 10.0.15 | MIT | Microsoft |

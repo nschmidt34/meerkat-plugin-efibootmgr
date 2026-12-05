@@ -8,6 +8,7 @@ start next.
   into another entry after a confirmation, for that start only. The boot order stays as it is.
 - While it is switched on, the Server widget offers the same for an online machine: "Restart into …" in
   the menu of its card, and "Restart server into another boot entry" in the action search.
+  This needs a Meerkat whose Server widget shows it, see [Requirements](#requirements).
 
 This is a plugin of its own. It is not part of Meerkat and not affiliated with the Meerkat project or
 with the efibootmgr project.
@@ -52,14 +53,17 @@ root, so the script and the folder it is in must be writable by root alone. See 
 
 ## Requirements
 
-Linux only. **There is no Windows view**: the plugin is written for the Linux app of Meerkat (Avalonia)
-and does not load in the Windows app.
-
-- A Meerkat build that contains the draft pull requests
-  [dominique-boerner/meerkat#50](https://github.com/dominique-boerner/meerkat/pull/50) (Linux app) and
-  [#60](https://github.com/dominique-boerner/meerkat/pull/60) (actions for a machine, contracts 1.6).
-  Neither is merged or part of any release. The contracts are not on nuget.org: the plugin is built
-  against the source tree.
+- **Meerkat 2.0.0 or later** (widget contracts 2.x); an earlier Meerkat does not load this plugin. The downloads of
+  Meerkat are for Windows; on Linux it is built from source, see [Install](#install).
+- **Linux only, as far as it was tried.** On this computer the plugin does nothing but talk SSH through Meerkat; what
+  is specific to Linux runs on the machines it restarts. From reading the code it may well work in Meerkat on
+  Windows, but it was never built into or run there, so it is listed for Linux only.
+- **For what it offers on the Server tab, a Meerkat that shows it.** The plugin hands its actions for a machine to
+  Meerkat through the contracts 2.0, but the Server widget of Meerkat 2.0.0 does not show them yet. The entry
+  *Restart into …* and its action search entry on the Server tab appear only with a Meerkat whose Server widget does
+  ([issue #46](https://github.com/dominique-boerner/meerkat/issues/46), [pull request
+  #60](https://github.com/dominique-boerner/meerkat/pull/60), not merged when this was written). The plugin's own
+  tab works without that.
 - The .NET 10 SDK (building Meerkat itself asks for 10.0.404 or later) and `git`.
 - On this computer: the OpenSSH client (`ssh`), and what Meerkat itself needs.
 - On each machine: Linux started through UEFI, an SSH server and `efibootmgr`. Listing the entries
@@ -72,39 +76,37 @@ and does not load in the Windows app.
 
 ## Build
 
-From a clean clone, with both trees side by side:
+The contracts of Meerkat come as packages from nuget.org, so this repository is all it takes:
 
 ```sh
-git clone --branch pr/10-machine-menu-entries-v2 https://github.com/nschmidt34/meerkat.git
-git clone https://github.com/nschmidt34/meerkat-plugin-efibootmgr.git meerkat-plugin-efibootmgr
+git clone https://github.com/nschmidt34/meerkat-plugin-efibootmgr.git
 cd meerkat-plugin-efibootmgr
 dotnet test Meerkat.Plugins.EfiBootMgr.slnx -c Release
 ```
 
-It was built against commit `c55bc43` of that branch. The branch may be rebased, or disappear once the
-pull requests are merged or closed.
-
-A folder `meerkat` next to this repository is used by default. For a Meerkat tree elsewhere, give
-`-p:MeerkatSource=/path/to/meerkat`, or put a file `Local.props` next to this one (kept out of git):
+To build against a source tree of Meerkat instead, give `-p:MeerkatSource=/full/path/to/meerkat`, or put a file
+`Local.props` next to this README (kept out of git):
 
 ```xml
 <Project>
   <PropertyGroup>
-    <MeerkatSource>/path/to/meerkat</MeerkatSource>
+    <MeerkatSource>/full/path/to/meerkat</MeerkatSource>
   </PropertyGroup>
 </Project>
 ```
 
 ## Install
 
-First get Meerkat itself from that tree, if you do not run such a build already (see "Requirements"):
+Meerkat itself, if you do not run it yet (the SDK it asks for is 10.0.404 or later):
 
 ```sh
-../meerkat/linux/publish.sh
-../meerkat/linux/artifacts/publish/linux-x64/install.sh
+git clone --branch v2.0.0 https://github.com/dominique-boerner/meerkat.git
+dotnet publish meerkat/src/Meerkat.App -c Release -o ~/meerkat-app
+~/meerkat-app/Meerkat
 ```
 
-Then quit Meerkat, install the plugin and start Meerkat again:
+Then quit Meerkat (its tray menu, or `~/meerkat-app/Meerkat quit`), install the plugin from the folder of this
+repository, and start Meerkat again:
 
 ```sh
 dotnet build Meerkat.Plugins.EfiBootMgr/Meerkat.Plugins.EfiBootMgr.csproj -c Release -t:InstallPlugin
@@ -113,8 +115,8 @@ dotnet build Meerkat.Plugins.EfiBootMgr/Meerkat.Plugins.EfiBootMgr.csproj -c Rel
 This replaces the folder `~/.local/share/Meerkat/plugins/Meerkat.Plugins.EfiBootMgr` (below
 `$XDG_DATA_HOME` where that is set, or in `-p:PluginsDirectory=…`).
 
-**No approval step.** Meerkat loads plugins from that folder **without asking**. The *General* page of the
-settings lists the plugins that were found and says why one does not work.
+**No approval step.** Meerkat loads plugins from that folder **without asking**. The *Plugins* page of the
+settings lists the plugins that were found, says why one does not work, and can switch one off or remove it.
 
 Plugins run inside Meerkat with all your rights, and the secret store does not separate plugins from each
 other. Install only what you trust.
@@ -138,12 +140,19 @@ The widget has the id `efi`. The chosen machines are stored in the settings file
 
 ## What is tested and what is not
 
+**Since the move to Meerkat 2.0.0** only this was done: the automated tests, against the packages of nuget.org
+and against the source of Meerkat, and a trial on a virtual X server (Xvfb with openbox, not a real desktop):
+the plugin, packed as a release packs it, was loaded by Meerkat built from the tag `v2.0.0` with an empty home
+folder, was listed as active on the *Plugins* page and showed its tab. Nothing was set up there: no real
+machine, printer or program was reached. It was never built into or run in Meerkat on Windows. **Any real use
+described below was before the move**, with a build against the draft pull requests that led to Meerkat's Linux
+app.
+
 - **Automated tests** use stand-ins: a fake SSH client that only writes down the commands and answers
   with made-up output, settings kept in memory, and Avalonia without a display. They reach no machine.
   The helper script and the sudo rule have no automated test.
-- **Real use**: on one computer with KDE Plasma on Wayland, with a private Meerkat build that contains
-  more than the branch named above (not with the public branch itself). On one real machine the tab read
-  the boot entries.
+- **Real use**: on one computer with KDE Plasma on Wayland, with a private build of that draft with further
+  changes. On one real machine the tab read the boot entries.
 - **Not verified**: whether a restart into another entry was ever done from the plugin on a real machine.
   Treat restarting, the helper and the sudo rule as **untried on real hardware**. The same goes for the
   actions in the Server widget, password sign-in, `sudo-rs`, other firmware and distributions, and the
