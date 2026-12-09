@@ -150,7 +150,7 @@ and against the source of Meerkat, on Linux and on Windows, and a trial on a vir
 openbox, not a real desktop): the plugin, packed as a release packs it, was loaded by Meerkat built from the
 tag `v2.0.0` with an empty home folder, was listed as active on the *Plugins* page and showed its tab. Nothing
 was set up there: no real machine, printer or program was reached. On Windows the automated tests passed
-without a change to the plugin; it was not loaded into the Windows app of Meerkat by hand, and `ssh.exe` of
+without a change to the plugin; it was loaded into the Windows app of Meerkat 2.7.0 and showed its tab, but `ssh.exe` of
 Windows did not reach a real machine from it. **Any real use
 described below was before the move**, with a build against the draft pull requests that led to Meerkat's Linux
 app.
