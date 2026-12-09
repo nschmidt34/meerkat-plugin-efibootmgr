@@ -55,9 +55,11 @@ root, so the script and the folder it is in must be writable by root alone. See 
 
 - **Meerkat 2.0.0 or later** (widget contracts 2.x); an earlier Meerkat does not load this plugin. The downloads of
   Meerkat are for Windows; on Linux it is built from source, see [Install](#install).
-- **Linux only, as far as it was tried.** On this computer the plugin does nothing but talk SSH through Meerkat; what
-  is specific to Linux runs on the machines it restarts. From reading the code it may well work in Meerkat on
-  Windows, but it was never built into or run there, so it is listed for Linux only.
+- **Meerkat on Linux or on Windows; the machines it restarts run Linux.** It is one plugin and one code base for
+  both. On this computer the plugin does nothing but talk SSH through Meerkat, with no path and no program of its
+  own; what is specific to Linux runs on the machines it restarts, and those stay Linux servers with `efibootmgr`
+  whichever system Meerkat runs on. Its automated tests pass on Linux and on Windows; see
+  [What is tested](#what-is-tested-and-what-is-not).
 - **For what it offers on the Server tab, a Meerkat that shows it.** The plugin hands its actions for a machine to
   Meerkat through the contracts 2.0, but the Server widget of Meerkat 2.0.0 does not show them yet. The entry
   *Restart into …* and its action search entry on the Server tab appear only with a Meerkat whose Server widget does
@@ -65,7 +67,8 @@ root, so the script and the folder it is in must be writable by root alone. See 
   #60](https://github.com/dominique-boerner/meerkat/pull/60), not merged when this was written). The plugin's own
   tab works without that.
 - The .NET 10 SDK (building Meerkat itself asks for 10.0.404 or later) and `git`.
-- On this computer: the OpenSSH client (`ssh`), and what Meerkat itself needs.
+- On this computer: the OpenSSH client (`ssh`; on Windows `ssh.exe`, an optional feature of Windows), and what
+  Meerkat itself needs.
 - On each machine: Linux started through UEFI, an SSH server and `efibootmgr`. Listing the entries
   needs nothing more.
 - On each machine that is to be restarted, also: systemd (`systemctl`), `sudo` or `sudo-rs`, `logger`,
@@ -113,7 +116,9 @@ dotnet build Meerkat.Plugins.EfiBootMgr/Meerkat.Plugins.EfiBootMgr.csproj -c Rel
 ```
 
 This replaces the folder `~/.local/share/Meerkat/plugins/Meerkat.Plugins.EfiBootMgr` (below
-`$XDG_DATA_HOME` where that is set, or in `-p:PluginsDirectory=…`).
+`$XDG_DATA_HOME` where that is set, or in `-p:PluginsDirectory=…`). On Windows it is the folder
+`%LOCALAPPDATA%\Meerkat\plugins\Meerkat.Plugins.EfiBootMgr`; the same command installs it from a terminal there.
+Meerkat itself comes from its download for Windows.
 
 **No approval step.** Meerkat loads plugins from that folder **without asking**. The *Plugins* page of the
 settings lists the plugins that were found, says why one does not work, and can switch one off or remove it.
@@ -141,10 +146,12 @@ The widget has the id `efi`. The chosen machines are stored in the settings file
 ## What is tested and what is not
 
 **Since the move to Meerkat 2.0.0** only this was done: the automated tests, against the packages of nuget.org
-and against the source of Meerkat, and a trial on a virtual X server (Xvfb with openbox, not a real desktop):
-the plugin, packed as a release packs it, was loaded by Meerkat built from the tag `v2.0.0` with an empty home
-folder, was listed as active on the *Plugins* page and showed its tab. Nothing was set up there: no real
-machine, printer or program was reached. It was never built into or run in Meerkat on Windows. **Any real use
+and against the source of Meerkat, on Linux and on Windows, and a trial on a virtual X server (Xvfb with
+openbox, not a real desktop): the plugin, packed as a release packs it, was loaded by Meerkat built from the
+tag `v2.0.0` with an empty home folder, was listed as active on the *Plugins* page and showed its tab. Nothing
+was set up there: no real machine, printer or program was reached. On Windows the automated tests passed
+without a change to the plugin; it was not loaded into the Windows app of Meerkat by hand, and `ssh.exe` of
+Windows did not reach a real machine from it. **Any real use
 described below was before the move**, with a build against the draft pull requests that led to Meerkat's Linux
 app.
 
