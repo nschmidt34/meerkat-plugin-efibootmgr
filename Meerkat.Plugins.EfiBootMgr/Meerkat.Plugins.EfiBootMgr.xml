@@ -6,6 +6,7 @@
   <Description>Lists the UEFI boot entries of your Linux machines over SSH and restarts one into another entry, once, after you confirmed.</Description>
   <Repository>https://github.com/nschmidt34/meerkat-plugin-efibootmgr</Repository>
   <Platforms>
+    <Platform>windows</Platform>
     <Platform>linux</Platform>
   </Platforms>
   <Contracts>2</Contracts>
