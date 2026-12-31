@@ -52,7 +52,9 @@ public sealed class EfiWidget : IOverlayWidget
 
     public Control HeaderView => _headerView ??= new EfiHeaderView { DataContext = _viewModel };
 
+#pragma warning disable CS0618 // Meerkat still shows such a page; moving to IOverlayWidget.Settings is open.
     public IWidgetSettingsPage SettingsPage => _settingsPage;
+#pragma warning restore CS0618
 
     public IReadOnlyList<WidgetMachineAction> GetMachineActions(WidgetMachine machine) =>
         machine.IsOnline && _bootSwitch.Offers(machine.Id) ? [BootMachineAction.For(machine, _bootSwitch)] : [];

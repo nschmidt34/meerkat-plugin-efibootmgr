@@ -8,7 +8,9 @@ using Meerkat.Plugins.EfiBootMgr.Views;
 
 namespace Meerkat.Plugins.EfiBootMgr.Settings;
 
+#pragma warning disable CS0618 // Meerkat still shows such a page; moving to IOverlayWidget.Settings is open.
 public sealed class EfiSettingsPage : IWidgetSettingsPage
+#pragma warning restore CS0618
 {
     private readonly EfiSettingsSource _source;
     private readonly MachineRegistry _machines;
